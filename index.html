@@ -280,7 +280,7 @@
   };
 
   // Not case-sensitive: "hottie" and "HOTTIE" both work
-  const normalize = (pw) => pw.normalize('NFC').trim().toUpperCase();
+  const normalize = (pw) => pw.normalize('NFC').replace(/\s+/g, '').toUpperCase();
   async function deriveRaw(password) {
     const P = window.PAYLOAD;
     const base = await crypto.subtle.importKey('raw', enc.encode(normalize(password)), 'PBKDF2', false, ['deriveBits']);

@@ -289,7 +289,8 @@
   };
 
   // Curly quotes (iPhone smart punctuation) count the same as straight ones
-  const normalize = (pw) => pw.normalize('NFC').replace(/[\u2018\u2019\u02BC\u2032]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  // Spaces are dropped too, so a password copied off a printed card with phone text recognition still works
+  const normalize = (pw) => pw.normalize('NFC').replace(/\s+/g, '').replace(/[\u2018\u2019\u02BC\u2032`\u00B4]/g, "'").replace(/[\u201C\u201D]/g, '"');
   async function deriveRaw(password) {
     const P = window.PAYLOAD;
     const base = await crypto.subtle.importKey('raw', enc.encode(normalize(password)), 'PBKDF2', false, ['deriveBits']);
