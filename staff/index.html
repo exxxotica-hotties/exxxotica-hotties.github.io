@@ -146,6 +146,7 @@
     display: block; width: 100%; border: 0; background: #fff;
     border-top: 3px solid; border-image: linear-gradient(90deg, var(--hot), var(--violet)) 1;
   }
+  #view-changes iframe { display: block; width: 100%; height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 520px; border: 1px solid var(--line); background: var(--bg); }
   #view-log iframe, #view-checkin iframe { height: calc(100vh - 200px); min-height: 520px; }
   /* dark tint over Clappia frames: white -> near-black, hues kept */
   .frame.tinted iframe { filter: invert(.92) hue-rotate(180deg) saturate(1.15); background: #fff; }
@@ -257,6 +258,7 @@
         <button class="tab" role="tab" data-view="log" aria-selected="true">Check-in log</button>
         <button class="tab" role="tab" data-view="analytics" aria-selected="false">Analytics</button>
         <button class="tab" role="tab" data-view="checkin" aria-selected="false" id="tab-checkin" hidden>Check in</button>
+        <button class="tab" role="tab" data-view="changes" aria-selected="false">What changed</button>
       </nav>
     </div>
   </header>
@@ -264,8 +266,9 @@
     <section class="view on" id="view-log"></section>
     <section class="view" id="view-analytics"><div class="grid" id="charts"></div></section>
     <section class="view" id="view-checkin"></section>
+    <section class="view" id="view-changes"></section>
   </main>
-  <div class="foot"><span>Welcome to the club</span><a class="foot-link" href="changelog/">What changed &rarr;</a><a class="foot-link" href="webhook.html">Discord alerts &rarr;</a><b>18+</b></div>
+  <div class="foot"><span>Welcome to the club</span><a class="foot-link" href="webhook.html">Discord alerts &rarr;</a><b>18+</b></div>
 </div>
 
 <!-- shared gradient for chart bars -->
@@ -419,6 +422,11 @@
     document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + t.dataset.view));
     if (t.dataset.view === 'checkin') loadCheckin();
+    if (t.dataset.view === 'changes' && !$('view-changes').firstChild) {
+      const f = document.createElement('iframe');
+      f.src = 'changelog/'; f.title = 'What changed'; f.className = 'changes';
+      $('view-changes').append(f);
+    }
   }));
   $('refresh').addEventListener('click', reloadAll);
   $('logout').addEventListener('click', () => { store.clear(); location.reload(); });
