@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0709">
+<title>What Changed · Hotties</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  /* Layout: one centered column like the check-in board; dated entries as framed cards with pink corner brackets */
+  :root {
+    --bg: #0b0709; --panel: #140a11; --ink: #f1ecf0; --muted: #a8939f;
+    --line: rgba(216, 65, 146, .28); --pink: #d84192; --hot: #ff3ea5; --violet: #7b45db; --cyan: #00ffff; --magenta: #ff00ff;
+    --display: "Archivo Black", "Arial Black", Impact, sans-serif;
+    --mono: "Space Mono", ui-monospace, Menlo, monospace;
+    --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(900px 520px at 50% -120px, rgba(216, 65, 146, .30), transparent 70%),
+      radial-gradient(700px 500px at 100% 100%, rgba(123, 69, 219, .16), transparent 70%),
+      radial-gradient(rgba(216, 65, 146, .16) 1px, transparent 1.4px) 0 0 / 22px 22px,
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .strip { background: var(--pink); color: var(--bg); overflow: hidden; white-space: nowrap; font: 13px/1 var(--display); letter-spacing: .26em; padding: 9px 0; user-select: none; }
+  .strip .run { display: inline-block; animation: run 40s linear infinite; }
+  .strip .x { font-family: var(--body); font-weight: 300; margin: 0 .9em; letter-spacing: 0; }
+  @keyframes run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .strip .run { animation: none; } }
+  .wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  header { text-align: center; margin-bottom: 30px; }
+  .kicker { display: inline-block; background: var(--hot); color: var(--bg); font: 700 11px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; padding: 7px 12px; }
+  h1 { font: clamp(40px, 11vw, 72px)/.95 var(--display); text-transform: uppercase; margin: 16px 0 10px; text-wrap: balance;
+    text-shadow: 4px 4px 0 var(--magenta), -3px -3px 0 rgba(0, 255, 255, .7); }
+  h1 span { display: block; color: var(--hot); font-size: .62em; margin-top: 12px; text-shadow: 3px 3px 0 var(--violet); }
+  .sub { font: 12px/1.7 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--hot); margin: 0; }
+  .intro { max-width: 60ch; margin: 18px auto 0; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .links a { border: 1px solid var(--hot); color: var(--ink); text-decoration: none; padding: 10px 14px;
+    font: 700 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .links a:hover, .links a:focus-visible { background: var(--hot); color: var(--bg); outline: none; }
+  .day { display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px; }
+  .day h2 { font: 26px/1 var(--display); text-transform: uppercase; margin: 0; }
+  .day span { font: 11px var(--mono); letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+  .day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .entries { display: grid; gap: 16px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+  .card::before, .card::after { content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none; }
+  .card::before { top: -3px; left: -3px; border-top: 3px solid var(--hot); border-left: 3px solid var(--hot); }
+  .card::after { bottom: -3px; right: -3px; border-bottom: 3px solid var(--hot); border-right: 3px solid var(--hot); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+    font: 700 12px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--hot); }
+  .tag { flex: none; font: 700 9px/1 var(--mono); letter-spacing: .16em; padding: 4px 6px; border: 1px solid; }
+  .tag.new { color: var(--cyan); border-color: rgba(0, 255, 255, .45); }
+  .tag.fix { color: var(--hot); border-color: var(--line); }
+  .tag.move { color: #c9a8ff; border-color: rgba(123, 69, 219, .6); }
+  .card-body { padding: 14px 16px 16px; }
+  .card-body p { margin: 0 0 10px; }
+  .card-body ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .card-body li::marker { color: var(--hot); }
+  code { font: 13px var(--mono); color: var(--ink); background: rgba(255, 62, 165, .12); padding: 1px 5px; word-break: break-all; }
+  b { color: var(--ink); font-weight: 600; }
+  footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; font: 12px var(--mono); letter-spacing: .3em; text-transform: uppercase; }
+  footer b { color: var(--hot); font-weight: 400; }
+</style>
+
+</head>
+<body>
+<div class="strip" aria-hidden="true"><span class="run" data-word="HOTTIES"></span></div>
+<div class="wrap">
+  <header>
+    <span class="kicker">Changelog</span>
+    <h1>Since You Last Looked <span>Here Is What Changed</span></h1>
+    <p class="sub">Exxxotica Hotties &middot; on-site check-in</p>
+    <p class="intro">Everything I changed on our check-in sites for the Miami show, newest first. If something looks off on your phone, pull down to refresh first.</p>
+    <nav class="links" aria-label="Sites">
+      <a href="../../">Check in</a>
+      <a href="../">Staff board</a>
+    </nav>
+  </header>
+
+  <div class="day"><h2>Dec 3</h2><span>Miami</span></div>
+  <div class="entries">
+    <section class="card">
+      <div class="card-head"><span>Analytics by show</span><span class="tag new">New</span></div>
+      <div class="card-body">
+        <p>The Analytics tab on the staff board now has show buttons at the top: <b>3XE Miami</b>, <b>3XE NJ</b> and <b>All shows</b>, each with its count. Last show's NJ check-ins no longer mix in with Miami.</p>
+        <ul>
+          <li>Every check-in is matched to the nearest venue by its map pin.</li>
+          <li>It opens on the show with the newest check-in, and your phone remembers your last pick.</li>
+          <li>Totals, who's in today, check-ins per day, the map and the per-person list all follow the show you pick.</li>
+          <li>Check-ins added by hand go with the show happening at that time.</li>
+          <li>The Check-in log tab still lists everything, since that list comes straight from Clappia.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>Easier passwords</span><span class="tag fix">Fix</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Both logins ignore stray spaces, so copying the password off a printed card with your phone's camera text still works.</li>
+          <li>Curly and straight apostrophes count the same.</li>
+          <li>The check-in password isn't case-sensitive.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>New home, cleaner links</span><span class="tag move">Moved</span></div>
+      <div class="card-body">
+        <p>The sites now live under our own name instead of my personal account:</p>
+        <ul>
+          <li>Check in: <code>exxxotica-hotties.github.io</code></li>
+          <li>Staff board: <code>exxxotica-hotties.github.io/staff/</code></li>
+          <li>Old links forward to the new ones automatically.</li>
+          <li>Staff need to sign in once on the new link, then "keep me signed in" works again.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>QR cards</span><span class="tag new">New</span></div>
+      <div class="card-body">
+        <ul>
+          <li>The check-in poster now points to the new check-in page and shows the password.</li>
+          <li>A new check-in card in our look, with three steps: scan, enter the password, allow location and submit.</li>
+          <li>A matching staff card for the staff board, with its own steps and password.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>Check-in page for the team</span><span class="tag new">New</span></div>
+      <div class="card-body">
+        <p>A separate page just for checking in. It shows only the Clappia check-in form, with no log and no analytics.</p>
+        <ul>
+          <li>Locked with a simple team password, with "Remember this device".</li>
+          <li>Asks for your location as soon as the form opens, since check-in only works on site.</li>
+          <li>If location is turned off, it shows how to turn it back on for iPhone and Android, with a Try again button.</li>
+          <li>Check-ins still land in the same log, Google Sheet, analytics and Discord alerts as before.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>Safety card</span><span class="tag new">New</span></div>
+      <div class="card-body">
+        <p>The venue's "Your safety matters" sticker is now on the check-in page, under the login and under the form. It has the same QR code to notify security, plus two buttons: <b>Text SECURE</b> to (215) 445-1170, and <b>Notify security</b>.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>Miami location</span><span class="tag fix">Fix</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Moved the check-in location from the NJ venue to the Miami venue (65 m radius). I kept the NJ point saved for next time.</li>
+          <li>Discord alerts now say <b>3X Miami</b> instead of NJ.</li>
+          <li>Fixed the map link in alerts. It was two links stuck together, and now it opens straight to the pin.</li>
+          <li>Fixed a big blank gap at the bottom of the check-in page left behind by the keyboard.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="day"><h2>Nov 30</h2><span>Back online</span></div>
+  <div class="entries">
+    <section class="card">
+      <div class="card-head"><span>Board back up</span><span class="tag fix">Fix</span></div>
+      <div class="card-body">
+        <p>The check-in board was down because GitHub Pages had been switched off for it. I turned it back on, and everything loaded again with nothing lost.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer><span>Welcome to the club</span><b>18+</b></footer>
+</div>
+<script>
+  document.querySelectorAll('.strip .run').forEach(el => {
+    const unit = el.dataset.word + '<span class="x">&times;</span>';
+    el.innerHTML = unit.repeat(14) + unit.repeat(14);
+  });
+</script>
+</body>
+</html>
