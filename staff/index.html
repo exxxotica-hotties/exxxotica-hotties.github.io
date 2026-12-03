@@ -549,9 +549,17 @@
   $('refresh').addEventListener('click', reloadAll);
   $('logout').addEventListener('click', () => { store.clear(); location.reload(); });
 
-  // Resume a saved session
+  // NFC sticker / tap link: https://…/staff/#k=PASSWORD opens the board straight away.
+  // The key is removed from the address bar right after it is read.
+  const tapKey = (location.hash.match(/[#&]k=([^&]+)/) || [])[1];
+  if (tapKey) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
   const saved = store.get();
-  if (saved && window.PAYLOAD) {
+  if (tapKey && window.PAYLOAD) {
+    (async () => {
+      try { const raw = await deriveRaw(decodeURIComponent(tapKey)); const cfg = await decryptWith(raw); store.set(toB64(raw), true); render(cfg); }
+      catch { if (saved) decryptWith(b64(saved)).then(render).catch(() => store.clear()); }
+    })();
+  } else if (saved && window.PAYLOAD) {
     decryptWith(b64(saved)).then(render).catch(() => store.clear());
   }
   if (!window.PAYLOAD) {
