@@ -14,4 +14,9 @@ Use Clappia's embed link (Distribute, Embed on Website); the plain share link ca
 
 ## Staff board
 
-https://exxxotica-hotties.github.io/staff/ is the password-locked staff board (check-in log, analytics, check in, Discord alerts setup). Its links are encrypted in `staff/payload.js`, built with the staff board's own build tool and private config, which are not kept in this repo.
+https://exxxotica-hotties.github.io/staff/ is the password-locked staff board (check-in log, analytics, check in, Discord alerts setup). Its links are encrypted in `staff/payload.js`, built from `tools/config.local.json` (git-ignored, never commit it):
+
+    node tools/build.mjs
+    sh tools/stamp.sh
+
+Then commit `staff/payload.js` and `staff/index.html`.
