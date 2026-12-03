@@ -36,7 +36,7 @@ window.Analytics = (() => {
     const idx = (test) => head.findIndex(test);
     const iName = idx(h => h.includes('name'));
     const iCreated = idx(h => h === 'created at' || h.includes('created'));
-    const PIN = /^\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/;
+    const PIN = /(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/; // bare "lat,lng" or inside a Maps link
     let iPin = idx(h => h.includes('pin') || h.includes('check in at'));
     if (iPin < 0) iPin = head.findIndex((_, i) => rows.slice(1).some(r => PIN.test(r[i] || '')));
     return rows.slice(1).map(r => {
@@ -46,6 +46,48 @@ window.Analytics = (() => {
       return { name, at, lat: pm ? +pm[1] : null, lng: pm ? +pm[2] : null };
     }).filter(x => x.name && x.at) // skip Clappia's blank "System Workflow" rows
       .sort((a, b) => b.at - a.at);
+  }
+
+  // ---------- venues ----------
+  // Each check-in is matched to the nearest show venue by its GPS pin (within 50 km).
+  // Add a line here for each new show city.
+  const VENUES = [
+    { key: 'miami', name: '3XE Miami', lat: 25.779444, lng: -80.309444 },
+    { key: 'nj', name: '3XE NJ', lat: 40.499914, lng: -74.346615 },
+  ];
+  const VKEY = 'analytics-venue';
+  function km(a, b, c, d) {
+    const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
+    return Math.sqrt(x * x + y * y) * 6371;
+  }
+  function tagVenues(recs) {
+    recs.forEach(r => {
+      r.venue = null;
+      if (r.lat == null) return;
+      let best = null, bd = 50;
+      VENUES.forEach(v => { const d = km(r.lat, r.lng, v.lat, v.lng); if (d < bd) { bd = d; best = v.key; } });
+      r.venue = best || 'other';
+    });
+    // No pin (e.g. added by hand): use the venue of the pinned check-in closest in time
+    const pinned = recs.filter(r => r.venue);
+    recs.forEach(r => {
+      if (r.venue || !pinned.length) return;
+      let best = pinned[0];
+      pinned.forEach(p => { if (Math.abs(p.at - r.at) < Math.abs(best.at - r.at)) best = p; });
+      r.venue = best.venue;
+    });
+    return recs;
+  }
+  let venueSel = null;
+  try { venueSel = localStorage.getItem(VKEY); } catch {}
+  function venuePicker(all) {
+    const counts = {};
+    all.forEach(r => { const k = r.venue || 'other'; counts[k] = (counts[k] || 0) + 1; });
+    const opts = VENUES.filter(v => counts[v.key]).map(v => ({ key: v.key, name: v.name, n: counts[v.key] }));
+    if (counts.other) opts.push({ key: 'other', name: 'Other places', n: counts.other });
+    opts.push({ key: 'all', name: 'All shows', n: all.length });
+    return `<div class="venues" role="tablist" aria-label="Show">${opts.map(o =>
+      `<button type="button" class="venue${o.key === venueSel ? ' on' : ''}" data-venue="${o.key}" aria-selected="${o.key === venueSel}">${esc(o.name)} <span>${o.n}</span></button>`).join('')}</div>`;
   }
 
   // ---------- helpers ----------
@@ -132,7 +174,12 @@ window.Analytics = (() => {
     return `<div class="frame a-card ${cls || ''}"><div class="frame-head"><span>${esc(title)}</span><span class="stamp"></span></div><div class="a-body">${body}</div></div>`;
   }
 
-  function render(recs) {
+  function render(allRecs) {
+    tagVenues(allRecs);
+    const valid = ['all', 'other', ...VENUES.map(v => v.key)];
+    if (!venueSel || !valid.includes(venueSel) || (venueSel !== 'all' && !allRecs.some(r => r.venue === venueSel)))
+      venueSel = (allRecs[0] && allRecs[0].venue) || 'all'; // default: the show with the latest check-in
+    const recs = venueSel === 'all' ? allRecs : allRecs.filter(r => r.venue === venueSel);
     const now = new Date(), today = startOfDay(now);
     const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 6);
     const todayRecs = recs.filter(r => r.at >= today);
@@ -145,7 +192,7 @@ window.Analytics = (() => {
         <div class="kpi"><div class="kpi-n">${todayRecs.length}</div><div class="kpi-l">Check-ins today</div></div>
         <div class="kpi"><div class="kpi-n">${peopleToday}</div><div class="kpi-l">People in today</div></div>
         <div class="kpi"><div class="kpi-n">${weekRecs.length}</div><div class="kpi-l">Last 7 days</div></div>
-        <div class="kpi"><div class="kpi-n">${recs.length}</div><div class="kpi-l">All time</div></div>
+        <div class="kpi"><div class="kpi-n">${recs.length}</div><div class="kpi-l">${venueSel === 'all' ? 'All time' : 'This show'}</div></div>
       </div>
       <div class="last">${last ? `Last check-in: <b>${esc(last.name)}</b> · ${fmtDay(last.at)} ${fmtTime(last.at)} <span class="muted">(${ago(last.at)})</span>` : 'No check-ins yet.'}</div>`;
 
@@ -190,12 +237,18 @@ window.Analytics = (() => {
       + (aliasUrl ? `<p class="fix-hint">Same person under two spellings? Add the wrong spelling and the correct name to the <b>Name fixes</b> tab of the Google Sheet. Someone forgot to check in? Add them to the <b>Manual check-ins</b> tab. Changes show within a few minutes.</p>` : '');
 
     root.innerHTML =
+      venuePicker(allRecs) +
       card('Summary', kpis, 'wide') +
       card("Who's in today", todayList) +
       card('Check-ins per day (last 14 days)', byDay) +
       card('Where they checked in', '<div id="a-map"></div>', 'wide') +
       card(`Check-ins per person · latest first · ${people.length}`, perPerson + fixHint, 'wide');
 
+    root.querySelectorAll('.venue').forEach(b => b.addEventListener('click', () => {
+      venueSel = b.dataset.venue;
+      try { localStorage.setItem(VKEY, venueSel); } catch {}
+      render(allRecs);
+    }));
     drawMap(recs);
     document.querySelectorAll('.stamp').forEach(s => s.textContent = 'Updated ' + fmtTime(new Date()));
   }
