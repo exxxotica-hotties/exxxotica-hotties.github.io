@@ -11,3 +11,7 @@ The form link is encrypted in `payload.js`. To change the link or password:
     node tools/build-checkin.mjs "<Clappia embed link>" [password]
 
 Use Clappia's embed link (Distribute, Embed on Website); the plain share link can't be shown inside the page.
+
+## Staff board
+
+https://exxxotica-hotties.github.io/staff/ is the password-locked staff board (check-in log, analytics, check in, Discord alerts setup). Its links are encrypted in `staff/payload.js`, built with the staff board's own build tool and private config, which are not kept in this repo.
